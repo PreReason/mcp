@@ -1,14 +1,14 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.prereason/mcp",
-  "title": "PreReason",
-  "description": "Financial market context for AI agents, with listed companies' results: www.prereason.com/agents.md",
+  "title": "PreReason: financial market context for AI agents",
+  "description": "Financial and economic data MCP server, with listed companies' results: www.prereason.com/agents.md",
   "repository": {
     "url": "https://github.com/PreReason/mcp",
     "source": "github"
   },
   "websiteUrl": "https://www.prereason.com",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "icons": [
     { "src": "https://www.prereason.com/logos/logo-128.png", "mimeType": "image/png", "sizes": ["128x128"] },
     { "src": "https://www.prereason.com/logos/logo-256.png", "mimeType": "image/png", "sizes": ["256x256"] },
@@ -18,7 +18,7 @@
     {
       "registryType": "npm",
       "identifier": "@prereason/mcp",
-      "version": "0.9.1",
+      "version": "0.9.2",
       "transport": {
         "type": "stdio"
       },
@@ -52,6 +52,10 @@
           "isSecret": true
         }
       ]
+    },
+    {
+      "type": "streamable-http",
+      "url": "https://api.prereason.com/api/mcp/signin"
     }
   ]
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.2 (2026-11-22)
+
+### Changed
+- The MCP Registry record lists the sign in address, `https://api.prereason.com/api/mcp/signin`, beside the key address, `https://api.prereason.com/api/mcp`. The bridge's code is unchanged from 0.9.1.
+- The MCP Registry record's title is "PreReason: financial market context for AI agents". Its description, which npm and the Gemini CLI extension also show, is "Financial and economic data MCP server, with listed companies' results: www.prereason.com/agents.md". The server's own name is unchanged.
+- `server.json` registry version 0.9.2, npm package 0.9.2.
+
 ## 0.9.1 (2026-10-18)
 
 ### Changed

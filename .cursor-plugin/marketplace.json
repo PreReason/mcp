@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "A financial data MCP server and REST API for AI agents: briefings reasoned in advance, from the economy to listed companies' results. Start at www.prereason.com/agents.md",
-    "version": "0.9.1"
+    "version": "0.9.2"
   },
   "plugins": [
     {

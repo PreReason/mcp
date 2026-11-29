@@ -1,16 +1,27 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { CONNECT_INSTRUCTIONS, CONNECT_TOOL_NAME } from '../lib/connect.js';
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'cli.js');
 const KEY = `pr_test_${'k'.repeat(32)}`;
+
+/** Every temp folder this file makes, removed once its tests are done. */
+const tempDirs = [];
+function tempDir() {
+  const dir = mkdtempSync(join(tmpdir(), 'prereason-bridge-'));
+  tempDirs.push(dir);
+  return dir;
+}
+after(() => {
+  for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
+});
 
 /**
  * A stand in for api.prereason.com that answers the way the real endpoint
@@ -224,7 +235,7 @@ test('a request answered with an error page still gets an answer the host can re
 
 /** A bridge with no key: no PREREASON_API_KEY and an empty credentials file path of its own. */
 function spawnKeyless(url) {
-  const dir = mkdtempSync(join(tmpdir(), 'prereason-bridge-'));
+  const dir = tempDir();
   return spawnBridge(url, { PREREASON_API_KEY: '', PREREASON_CREDENTIALS_FILE: join(dir, 'credentials.json') });
 }
 
@@ -302,7 +313,7 @@ test('0.6.0: a key the server refuses is set aside and the request is sent again
   });
   keyed.listen(0, '127.0.0.1');
   await once(keyed, 'listening');
-  const dir = mkdtempSync(join(tmpdir(), 'prereason-bridge-'));
+  const dir = tempDir();
   const bridge = spawnBridge(`http://127.0.0.1:${keyed.address().port}/api/mcp`, { PREREASON_CREDENTIALS_FILE: join(dir, 'credentials.json') });
   t.after(() => {
     bridge.child.kill();

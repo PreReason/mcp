@@ -1,6 +1,6 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -80,8 +80,15 @@ function heldSleep() {
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
+/** Every temp folder this file makes, removed once its tests are done. */
+const tempDirs = [];
+after(() => {
+  for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
+});
+
 function connection(overrides = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'prereason-connect-'));
+  tempDirs.push(dir);
   const lines = [];
   const headers = overrides.headers ?? { 'User-Agent': 'prereason-mcp/0.6.0 node/test' };
   const conn = new Connection({

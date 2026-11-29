@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, statSync, existsSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -18,8 +18,15 @@ const LIVE = `pr_live_${'a'.repeat(32)}`;
 const OTHER = `pr_live_${'b'.repeat(32)}`;
 const posix = process.platform !== 'win32';
 
+/** Every temp folder this file makes, removed once its tests are done. */
+const tempDirs = [];
+after(() => {
+  for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
+});
+
 function tempFile() {
   const dir = mkdtempSync(join(tmpdir(), 'prereason-mcp-'));
+  tempDirs.push(dir);
   return { dir, path: join(dir, 'nested', 'credentials.json') };
 }
 

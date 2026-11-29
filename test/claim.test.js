@@ -1,6 +1,6 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, readFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -19,6 +19,17 @@ import {
 const MCP_URL = 'https://api.example.test/api/mcp';
 const TOKEN = `prc_${'a'.repeat(43)}`;
 const KEY = `pr_live_${'k'.repeat(32)}`;
+
+/** Every temp folder this file makes, removed once its tests are done. */
+const tempDirs = [];
+function tempDir() {
+  const dir = mkdtempSync(join(tmpdir(), 'prereason-mcp-'));
+  tempDirs.push(dir);
+  return dir;
+}
+after(() => {
+  for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
+});
 
 function claimBody(overrides = {}) {
   return {
@@ -194,7 +205,7 @@ test('approvalLine is the one line a person reads', () => {
 });
 
 test('runClaimFlow: announces the link, saves the key, attaches it to the headers, and never writes the token', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'prereason-mcp-'));
+  const dir = tempDir();
   const credentialsFile = join(dir, 'credentials.json');
   const fetchImpl = fakeFetch([
     { status: 201, body: claimBody() },
@@ -223,7 +234,7 @@ test('runClaimFlow: announces the link, saves the key, attaches it to the header
 });
 
 test('runClaimFlow: a refused claim logs once and leaves nothing behind', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'prereason-mcp-'));
+  const dir = tempDir();
   const credentialsFile = join(dir, 'credentials.json');
   const fetchImpl = fakeFetch([{ status: 503, body: { error: 'CLAIM_CAPACITY', message: 'Too many claims are waiting.' }, headers: { 'retry-after': '300' } }]);
   const headers = {};
@@ -237,7 +248,7 @@ test('runClaimFlow: a refused claim logs once and leaves nothing behind', async 
 });
 
 test('runClaimFlow: an expired claim logs why and keeps the headers clean', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'prereason-mcp-'));
+  const dir = tempDir();
   const fetchImpl = fakeFetch([{ status: 201, body: claimBody() }, { status: 200, body: { status: 'expired' } }]);
   const headers = {};
   const lines = [];
@@ -248,7 +259,7 @@ test('runClaimFlow: an expired claim logs why and keeps the headers clean', asyn
 });
 
 test('runClaimFlow: at the key limit it logs one line with the counts, saves and attaches nothing, and leaves a notice for the tool results', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'prereason-mcp-'));
+  const dir = tempDir();
   const credentialsFile = join(dir, 'credentials.json');
   const fetchImpl = fakeFetch([
     { status: 201, body: claimBody() },

@@ -1,9 +1,9 @@
 {
   "name": "@prereason/mcp",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "mcpName": "com.prereason/mcp",
   "type": "module",
-  "description": "Financial market context for AI agents, with listed companies' results: www.prereason.com/agents.md",
+  "description": "Financial and economic data MCP server, with listed companies' results: www.prereason.com/agents.md",
   "bin": {
     "prereason-mcp": "./bin/cli.js"
   },
